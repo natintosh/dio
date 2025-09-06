@@ -58,11 +58,13 @@ class Http2Adapter implements HttpClientAdapter {
   ) async {
     late final ClientTransportConnection transport;
     try {
+      options.extra['selectedProtocol'] = 'h2';
       transport = await connectionManager.getConnection(options, redirects);
     } on DioH2NotSupportedException catch (e) {
       // Fallback to use the callback
       // or to another adapter (typically IOHttpClientAdapter)
       // since the request can have a better handle by it.
+      options.extra['selectedProtocol'] = 'h1';
       if (onNotSupported != null) {
         return onNotSupported!(options, requestStream, cancelFuture, e);
       }
