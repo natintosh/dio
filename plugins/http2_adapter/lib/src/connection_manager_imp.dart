@@ -59,6 +59,13 @@ class _ConnectionManager implements ConnectionManager {
       }
       try {
         transportState = await initFuture;
+      } on HandshakeException catch (e) {
+        final bool containsV1 = e.osError?.message.contains('TLSV1_ALERT_NO_APPLICATION_PROTOCOL') ?? false;
+        if (containsV1) {
+          throw DioH2NotSupportedException(uri, 'h2');
+        }
+        _connectFutures.remove(transportCacheKey);
+        rethrow;
       } catch (e) {
         _connectFutures.remove(transportCacheKey);
         rethrow;
